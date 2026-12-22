@@ -21,7 +21,7 @@ env:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -64,7 +64,7 @@ jobs:
   build-binaries:
     needs: release
     if: needs.release.outputs.released == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -120,7 +120,7 @@ jobs:
   checksums:
     needs: [release, build-binaries]
     if: needs.release.outputs.released == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 10
     steps:
       - name: Download all binary assets
@@ -177,7 +177,7 @@ jobs:
             enable_embedui: "true"
             enable_python: "true"
             enable_full_skills: "true"
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
 
@@ -233,7 +233,7 @@ jobs:
     needs: release
     if: needs.release.outputs.released == 'true'
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
 
@@ -281,7 +281,7 @@ jobs:
   notify-discord:
     needs: [release, build-binaries, docker-build, docker-web-build]
     if: always() && needs.release.outputs.released == 'true' && !cancelled()
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 5
     steps:
       - name: Send Discord notification

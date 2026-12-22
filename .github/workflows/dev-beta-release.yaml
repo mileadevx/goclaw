@@ -20,7 +20,7 @@ env:
 
 jobs:
   go:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     services:
       pg:
         image: pgvector/pgvector:pg18
@@ -58,7 +58,7 @@ jobs:
         run: go tool cover -func=coverage.out | tail -1
 
   web:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     defaults:
       run:
         working-directory: ui/web
@@ -79,7 +79,7 @@ jobs:
   beta_version:
     needs: [go, web]
     if: github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       contents: write
     outputs:
@@ -117,7 +117,7 @@ jobs:
   build_binaries:
     needs: beta_version
     if: needs.beta_version.outputs.released == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     strategy:
       fail-fast: false
       matrix:
@@ -167,7 +167,7 @@ jobs:
   publish_release:
     needs: [beta_version, build_binaries, promote_beta_aliases]
     if: needs.beta_version.outputs.released == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       contents: write
     steps:
@@ -207,7 +207,7 @@ jobs:
   docker_images:
     needs: beta_version
     if: needs.beta_version.outputs.released == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       contents: read
       packages: write
@@ -290,7 +290,7 @@ jobs:
   promote_beta_aliases:
     needs: [beta_version, docker_images]
     if: needs.beta_version.outputs.released == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       contents: read
       packages: write
@@ -330,7 +330,7 @@ jobs:
   deploy_zuey_beta:
     needs: [beta_version, publish_release]
     if: needs.beta_version.outputs.released == 'true' && github.repository == 'digitopvn/goclaw'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 20
     permissions:
       contents: read
